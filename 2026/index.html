@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Edward's 2026</title>
+<meta name="claude:search" content="An interactive 2026 year-in-review for Edward Fields, an engineering graduate. Flip between a swipeable Spotify-Wrapped-style carousel and a scrollable page covering Arkansas Space Grant robotics workshops, a statewide autonomous-vehicle award, the Order of the Engineer ceremony, an engineering showcase, graduation, an R&D internship, personal robot and PCB builds, and a Georgia Tech acceptance, shown as framed photos on a dark aerospace background. Tap any photo to enlarge it.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800;900&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Dark single-world review. Display=Archivo heavy, body=IBM Plex Sans.
+   Framed contained images (never full-bleed) over dark bg with per-slide accent glow; tap any photo to enlarge.
+   Vertical centering uses margin:auto on .wrap (NOT justify-content) so tall slides never clip at the top. */
+:root{
+  color-scheme:dark;
+  --bg:#06080f; --panel:#0b0f1c; --ink:#f3f6ff; --muted:#9aa6c4; --line:#283150;
+  --accent:#35d6ff;
+  --disp:"Archivo",system-ui,sans-serif; --body:"IBM Plex Sans",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);line-height:1.5;
+  display:flex;flex-direction:column;-webkit-font-smoothing:antialiased}
+h1,h2,p{margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<style>
+.topbar{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:11px max(16px,env(safe-area-inset-left)) 11px max(16px,env(safe-area-inset-right));
+  border-bottom:1px solid var(--line);background:rgba(6,8,15,.9);backdrop-filter:blur(8px);z-index:30}
+.brand{font-family:var(--disp);font-weight:900;letter-spacing:.04em;font-size:14px}
+.brand span{color:var(--accent)}
+.modes{display:flex;gap:4px;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--panel)}
+.modes button{appearance:none;border:0;cursor:pointer;font-family:var(--body);font-weight:600;font-size:13px;
+  color:var(--muted);background:transparent;padding:6px 14px;border-radius:999px}
+.modes button[aria-pressed="true"]{background:var(--ink);color:#0a0f1c}
+.modes button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.stage{flex:1 1 auto;min-height:0;scrollbar-width:none}
+.stage::-webkit-scrollbar{display:none}
+.stage.mode-wrapped{display:flex;flex-direction:row;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-behavior:smooth}
+.stage.mode-wrapped .panel{min-width:100%;width:100%;height:100%;scroll-snap-align:center}
+.stage.mode-scroll{display:block;overflow-y:auto;overflow-x:hidden;scroll-snap-type:y proximity;scroll-behavior:smooth}
+.stage.mode-scroll .panel{width:100%;min-height:100%;scroll-snap-align:start;border-bottom:1px solid var(--line)}
+
+/* No justify-content: .wrap margin auto centers when there is room and keeps the top reachable when it overflows */
+.panel{position:relative;display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden;
+  padding:30px max(20px,env(safe-area-inset-left)) 64px max(20px,env(safe-area-inset-right))}
+.panel::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(95% 55% at 12% 6%, color-mix(in srgb,var(--accent) 20%,transparent), transparent 55%),
+             radial-gradient(85% 60% at 100% 100%, color-mix(in srgb,var(--accent) 11%,transparent), transparent 55%)}
+.wrap{position:relative;z-index:1;width:100%;max-width:640px;margin:auto}
+.wrap.mid{text-align:center}
+
+.eyebrow{font-family:var(--disp);font-weight:800;letter-spacing:.2em;font-size:12px;color:var(--accent);margin-bottom:12px}
+.tag{display:inline-block;font-weight:600;font-size:12px;letter-spacing:.14em;color:var(--muted);
+  border:1px solid var(--line);border-radius:999px;padding:4px 11px;margin-bottom:14px}
+.title{font-family:var(--disp);font-weight:900;line-height:.98;letter-spacing:-.01em;text-wrap:balance;
+  font-size:clamp(2.2rem,7vw,3.8rem);margin-bottom:8px}
+.sub{font-weight:600;font-size:12.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--accent);margin-bottom:14px}
+.line{font-size:clamp(1rem,2.5vw,1.14rem);color:var(--muted);max-width:54ch;margin-top:4px}
+.wrap.mid .line{margin:4px auto 0}
+.cover .title{font-size:clamp(4.5rem,24vw,11rem);line-height:.86;margin-bottom:10px}
+.name{font-family:var(--disp);font-weight:800;font-size:clamp(1.3rem,5vw,1.9rem);margin:4px 0 12px}
+.hint{margin-top:20px;font-size:13px;color:var(--muted);letter-spacing:.03em}
+.inlink{display:inline-block;margin-top:14px;color:var(--accent);font-weight:600;text-decoration:none;font-size:14px;
+  border-bottom:1px solid color-mix(in srgb,var(--accent) 50%,transparent)}
+.inlink:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* framed media */
+.media{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0}
+.media.mid{justify-content:center}
+.figure{display:flex;flex-direction:column;gap:7px;min-width:0}
+.frame{border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#0a0f1e;
+  box-shadow:0 12px 34px rgba(0,0,0,.5);cursor:zoom-in}
+.frame img{display:block;width:100%}
+.cap{font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);text-align:center}
+
+/* single portrait, natural aspect, centered */
+.media.port{justify-content:center}
+.media.port .frame{width:min(74vw,310px)}
+/* single landscape, natural aspect, full width */
+.media.wide .figure{flex:1 1 100%}
+/* certificate / wide document, capped */
+.media.doc{justify-content:center}
+.media.doc .frame{width:min(90vw,560px)}
+/* uniform cover grids */
+.media.cover2 .figure{flex:1 1 45%;min-width:140px}
+.media.cover2 .frame img{aspect-ratio:3/4;object-fit:cover;height:100%}
+.media.cover3 .figure{flex:1 1 30%;min-width:116px}
+.media.cover3 .frame img{aspect-ratio:3/4;object-fit:cover;height:100%}
+/* GF lead + grid */
+.media.gf .figure{flex:1 1 45%;min-width:140px}
+.media.gf .frame img{aspect-ratio:3/4;object-fit:cover;height:100%}
+.media.gf .figure.lead{flex:1 1 100%}
+.media.gf .figure.lead .frame img{aspect-ratio:16/10}
+/* team (big) + placements (small), natural aspect so nothing is cropped */
+.media.duo .figure.big{flex:1 1 58%;min-width:200px}
+.media.duo .figure.small{flex:1 1 34%;min-width:130px}
+.media.duo .frame img{height:auto}
+.media.pair .figure{flex:1 1 46%;min-width:150px}
+.media.pair .frame img{height:auto}
+.wsgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+.wsgrid .figure{min-width:0}
+.wsgrid .frame{height:100%}
+.wsgrid .frame img{width:100%;height:100%;aspect-ratio:3/2;object-fit:cover;object-position:var(--pos,center)}
+.wsgrid .figure.full{grid-column:1 / -1}
+/* tech trio contain */
+.media.tech .figure{flex:1 1 44%;min-width:130px}
+.media.tech .frame{padding:7px;background:#0a0f1e}
+.media.tech .frame img{aspect-ratio:4/3;object-fit:contain;border-radius:5px}
+.media.one .frame{width:min(84vw,330px)}
+.media.one .frame img{aspect-ratio:3/4;object-fit:cover;object-position:var(--pos,center);height:100%}
+
+.panel.gt{background:radial-gradient(130% 100% at 50% 0%, #1b3160, #0b1733 55%, #070e1d)}
+.panel.gt .title{color:#f0dd99}
+.ring{width:148px;height:148px;border-radius:50%;margin:0 auto 18px;padding:5px;
+  background:conic-gradient(from 210deg,#b9922f,#f4e4a6,#d8c279,#f4e4a6,#b9922f)}
+.ring img{width:100%;height:100%;border-radius:50%;object-fit:cover;object-position:center 26%;border:3px solid #0b1733;display:block}
+.buzz{display:block;width:80px;height:auto;margin:0 auto 12px;image-rendering:pixelated;filter:drop-shadow(0 4px 12px rgba(240,221,153,.45))}
+.pill{display:inline-block;margin-top:16px;font-family:var(--disp);font-weight:800;letter-spacing:.08em;font-size:13px;
+  color:#0b1733;background:linear-gradient(180deg,#f4e4a6,#d8c279);border-radius:999px;padding:9px 18px}
+
+.golinks{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px;justify-content:center}
+.golinks a{font-weight:600;text-decoration:none;color:var(--ink);
+  border:1px solid color-mix(in srgb,var(--accent) 55%,var(--line));border-radius:10px;padding:11px 15px;font-size:14px}
+.golinks a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.nav{position:fixed;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));z-index:20;
+  display:flex;align-items:center;justify-content:center;gap:14px;pointer-events:none}
+.stage.mode-scroll ~ .nav{opacity:0;visibility:hidden}
+.nav button{pointer-events:auto;appearance:none;cursor:pointer;width:44px;height:44px;border-radius:999px;
+  border:1px solid var(--line);background:rgba(6,8,15,.85);color:var(--ink);font-size:20px;line-height:1}
+.nav button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.dots{pointer-events:auto;display:flex;gap:6px;align-items:center;max-width:72vw;flex-wrap:wrap;justify-content:center}
+.dots b{width:7px;height:7px;border-radius:999px;background:var(--line);cursor:pointer;display:block;border:0;padding:0}
+.dots b.on{background:var(--ink);width:20px}
+
+.lb{position:fixed;inset:0;z-index:50;background:rgba(2,4,9,.94);display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:16px;padding:24px;opacity:0;visibility:hidden;transition:opacity .22s ease}
+.lb.open{opacity:1;visibility:visible}
+.lb img{max-width:94vw;max-height:80vh;border-radius:10px;border:1px solid #2a3350;background:#0a0f1e;padding:8px}
+.lb button{appearance:none;cursor:pointer;background:transparent;color:#fff;
+  border:1px solid #3a4568;border-radius:999px;padding:9px 20px;font-family:var(--body);font-weight:600;font-size:14px}
+.lb button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+</style>
+
+<header class="topbar">
+  <div class="brand">20<span>26</span> · Edward Fields</div>
+  <div class="modes" role="group" aria-label="View style">
+    <button id="mWrapped" aria-pressed="true">Wrapped</button>
+    <button id="mScroll" aria-pressed="false">Scroll</button>
+  </div>
+</header>
+
+<main id="stage" class="stage mode-wrapped">
+
+  <!-- Cover -->
+  <section class="panel cover" style="--accent:#35d6ff">
+    <div class="wrap mid">
+      <div class="media one mid"><div class="figure"><div class="frame">
+        <img src="cover.jpg" alt="Edward Fields" style="--pos:center 28%"></div></div></div>
+      <p class="eyebrow">A YEAR IN REVIEW</p>
+      <h1 class="title">2026</h1>
+      <p class="name">Edward Fields</p>
+      <p class="line">Engineering physics. Robots. The jump to what comes next.</p>
+      <p class="hint">Swipe, scroll, or use your arrow keys &rarr; &middot; tap any photo to enlarge</p>
+    </div>
+  </section>
+
+  <!-- ASGC workshops + symposium -->
+  <section class="panel" style="--accent:#ffd43d">
+    <div class="wrap">
+      <span class="tag">FEBRUARY &middot; APRIL</span>
+      <h2 class="title">Powered by Space Grant</h2>
+      <p class="sub">NASA Arkansas Space Grant Consortium</p>
+      <div class="media wide">
+        <div class="figure"><div class="frame"><img src="asgc_workshop2.jpg" alt="Edward testing the robot at the Autonomous Vehicle Workshop"></div><span class="cap">Testing the robot</span></div>
+      </div>
+      <div class="media wide">
+        <div class="figure"><div class="frame"><img src="asgc_workshop.jpg" alt="Edward talking through the build at the workshop"></div><span class="cap">Talking through the build</span></div>
+      </div>
+      <div class="wsgrid">
+        <div class="figure"><div class="frame"><img src="ws_teams.jpg" alt="Teams working on their robots"></div></div>
+        <div class="figure"><div class="frame"><img src="ws_challenge.jpg" alt="The autonomous vehicle challenge"></div></div>
+        <div class="figure"><div class="frame"><img src="ws_bucket.jpg" alt="Running the course"></div></div>
+        <div class="figure"><div class="frame"><img src="ws_drive.jpg" alt="Driving a robot through the course" style="--pos:center 22%"></div></div>
+        <div class="figure full"><div class="frame"><img src="ws_hoop.jpg" alt="At the UCA IEEE student branch workshop"></div></div>
+      </div>
+      <div class="media doc">
+        <div class="figure"><div class="frame"><img src="asgc_cert.jpg" alt="Arkansas Space Grant Symposium certificate for Edward Fields"></div><span class="cap">ASGC Symposium &middot; April 17</span></div>
+      </div>
+      <p class="line">All year, ASGC ran robotics workshops across Arkansas. Each school took a turn hosting, catered the day, and shared a new technique or set of components the rest of us could build with. It ended at the annual Space Grant Symposium in Morrilton.</p>
+    </div>
+  </section>
+
+  <!-- WonkyBot / AVC -->
+  <section class="panel" style="--accent:#ff9d3d">
+    <div class="wrap">
+      <span class="tag">APRIL</span>
+      <h2 class="title">WonkyBot takes 3rd</h2>
+      <p class="sub">Autonomous Vehicle Challenge</p>
+      <div class="media duo">
+        <div class="figure big"><div class="frame"><img src="wonky_team.jpg" alt="UCA Team WonkyBot"></div><span class="cap">UCA Team WonkyBot</span></div>
+        <div class="figure small"><div class="frame"><img src="wonky_results.png" alt="Official placements: 3rd Place UCA WonkyBot, Best Notebook"></div><span class="cap">Placements</span></div>
+      </div>
+      <div class="media wide">
+        <div class="figure"><div class="frame"><img src="presentation.jpg" alt="Edward presenting WonkyBot at the symposium"></div><span class="cap">Presenting at the symposium</span></div>
+      </div>
+      <div class="media port">
+        <div class="figure"><div class="frame"><img src="avc_group.jpg" alt="The Autonomous Vehicle Challenge teams"></div><span class="cap">The AVC teams</span></div>
+      </div>
+      <p class="line">Our autonomous robot earned 3rd statewide and Best Notebook, where student teams design, build, and run fully autonomous vehicles.</p>
+      <a class="inlink" href="https://www.arkansasspacegrant.org/studentspotlight" target="_blank" rel="noopener">View on arkansasspacegrant.org &rarr;</a>
+    </div>
+  </section>
+
+  <!-- IEEE showcase -->
+  <section class="panel" style="--accent:#4aa3e0">
+    <div class="wrap">
+      <span class="tag">SPRING</span>
+      <h2 class="title">Showed the work off</h2>
+      <p class="sub">IEEE Showcase</p>
+      <div class="media wide">
+        <div class="figure"><div class="frame"><img src="showcase.jpg" alt="Edward and team showcasing WonkyBot" style="--pos:center 30%"></div><span class="cap">Team WonkyBot on display</span></div>
+      </div>
+      <p class="line">Put WonkyBot in front of students, faculty, and visitors, walking through the design and what we learned building it.</p>
+    </div>
+  </section>
+
+  <!-- Order of the Engineer -->
+  <section class="panel" style="--accent:#a78bfa">
+    <div class="wrap">
+      <span class="tag">APRIL</span>
+      <h2 class="title">Took the Obligation</h2>
+      <p class="sub">Order of the Engineer</p>
+      <div class="media wide">
+        <div class="figure"><div class="frame"><img src="order_ring.jpg" alt="The Order of the Engineer ceremony and steel ring"></div><span class="cap">The steel ring &middot; Conway, AR</span></div>
+      </div>
+      <div class="media pair">
+        <div class="figure"><div class="frame"><img src="ring.jpg" alt="Edward's Obligation of an Engineer certificate"></div><span class="cap">My certificate</span></div>
+        <div class="figure"><div class="frame"><img src="order_certs.jpg" alt="The initiates' certificates and rings"></div><span class="cap">Every initiate</span></div>
+      </div>
+      <div class="media wide">
+        <div class="figure"><div class="frame"><img src="order_cohort.jpg" alt="The new Order of the Engineer initiates"></div><span class="cap">The new initiates</span></div>
+      </div>
+      <p class="line">Accepted the Obligation of an Engineer and received the steel ring. A pledge to integrity, public safety, and the dignity of the profession.</p>
+    </div>
+  </section>
+
+  <!-- Graduation -->
+  <section class="panel" style="--accent:#8b7bff">
+    <div class="wrap">
+      <span class="tag">MAY</span>
+      <h2 class="title">Became an engineer</h2>
+      <div class="media cover2">
+        <div class="figure"><div class="frame"><img src="grad.jpg" alt="Edward at graduation"></div></div>
+        <div class="figure"><div class="frame"><img src="grad_stoles.jpg" alt="Edward with IEEE, First Generation, and NASA stoles"></div></div>
+      </div>
+      <div class="media wide">
+        <div class="figure"><div class="frame"><img src="grad_class.jpg" alt="Edward with his graduating class"></div><span class="cap">The graduating class</span></div>
+      </div>
+      <p class="line">Walked the stage with a B.S. in Engineering Physics, robotics and software automation concentration. Presidential Scholar, Dean's List, Order of the Engineer, first-generation graduate.</p>
+    </div>
+  </section>
+
+  <!-- Georg Fischer -->
+  <section class="panel" style="--accent:#2dd4bf">
+    <div class="wrap">
+      <span class="tag">JULY</span>
+      <h2 class="title">Went pro</h2>
+      <div class="media gf">
+        <div class="figure lead"><div class="frame"><img src="gf5.jpg" alt="Design review with a Georg Fischer colleague"></div><span class="cap">Design review</span></div>
+        <div class="figure"><div class="frame"><img src="gf4.jpg" alt="On site at Georg Fischer"></div></div>
+        <div class="figure"><div class="frame"><img src="gf.jpg" alt="At the Georg Fischer wall"></div></div>
+        <div class="figure"><div class="frame"><img src="gf2.jpg" alt="Hands-on equipment work"></div></div>
+        <div class="figure"><div class="frame"><img src="gf3.jpg" alt="On the plant floor"></div></div>
+      </div>
+      <p class="line">Started as an R&amp;D Engineering Intern at Georg Fischer, running dimensional-stability studies and hands-on hardware testing.</p>
+    </div>
+  </section>
+
+  <!-- Ciphered Lock -->
+  <section class="panel" style="--accent:#ff5d8f">
+    <div class="wrap">
+      <span class="tag">ALL YEAR</span>
+      <h2 class="title">Ciphered Lock</h2>
+      <p class="sub">Schematic to working build</p>
+      <div class="media tech">
+        <div class="figure"><div class="frame"><img src="schem.jpg" alt="Ciphered Lock schematic"></div><span class="cap">Schematic</span></div>
+        <div class="figure"><div class="frame"><img src="kicad.jpg" alt="Ciphered Lock PCB layout"></div><span class="cap">Layout</span></div>
+        <div class="figure"><div class="frame"><img src="cl_3d.jpg" alt="Ciphered Lock 3D render, top"></div><span class="cap">3D render</span></div>
+        <div class="figure"><div class="frame"><img src="cl_3d_iso.jpg" alt="Ciphered Lock 3D render, angled"></div><span class="cap">3D angle</span></div>
+      </div>
+      <div class="media cover2">
+        <div class="figure"><div class="frame"><img src="cl_board.jpg" alt="Fabricated Ciphered Lock board"></div><span class="cap">Fabricated</span></div>
+        <div class="figure"><div class="frame"><img src="cl_built.jpg" alt="Ciphered Lock assembled and powered on"></div><span class="cap">Powered up</span></div>
+      </div>
+      <p class="line">Designed my own Ciphered Lock PCB in KiCad, from schematic to 3D model to a fabricated board I built up and brought to life.</p>
+    </div>
+  </section>
+
+  <!-- Glitch Mk2 -->
+  <section class="panel" style="--accent:#9ae65c">
+    <div class="wrap">
+      <span class="tag">ALL YEAR</span>
+      <h2 class="title">Glitch Mk2</h2>
+      <p class="sub">Personal robotics platform</p>
+      <div class="media port">
+        <div class="figure"><div class="frame"><img src="glitch1.jpg" alt="Glitch Mk2 mecanum robot"></div><span class="cap">Mecanum drive</span></div>
+      </div>
+      <div class="media cover2">
+        <div class="figure"><div class="frame"><img src="glitch2.jpg" alt="Glitch Mk2 control board"></div></div>
+        <div class="figure"><div class="frame"><img src="glitch_elec.jpg" alt="Glitch Mk2 control stack"></div></div>
+      </div>
+      <p class="line">Built Glitch Mk2 at home: a four-wheel mecanum robot on a Raspberry Pi and Pico 2 W stack with a custom relay board. My own platform for autonomy experiments.</p>
+    </div>
+  </section>
+
+  <!-- IEEE Member -->
+  <section class="panel" style="--accent:#5b8def">
+    <div class="wrap">
+      <span class="tag">NEW CHAPTER</span>
+      <h2 class="title">Official IEEE member</h2>
+      <p class="sub">Member in good standing &middot; 2027</p>
+      <div class="media doc">
+        <div class="figure"><div class="frame"><img src="ieee_cert.jpg" alt="2027 Certificate of IEEE Membership for Edward Fields"></div><span class="cap">Certificate of IEEE Membership</span></div>
+      </div>
+      <p class="line">Went from student involvement to a full professional membership in IEEE, the world's largest technical professional organization.</p>
+    </div>
+  </section>
+
+  <!-- Georgia Tech -->
+  <section class="panel gt" style="--accent:#d8c279">
+    <div class="wrap mid">
+      <img class="buzz" src="buzz.png" alt="Buzz, the Georgia Tech mascot">
+      <span class="tag">NOVEMBER</span>
+      <div class="ring"><img src="cover.jpg" alt="Edward Fields"></div>
+      <h2 class="title">Georgia Tech</h2>
+      <p class="sub">Online M.S. &middot; Electrical &amp; Computer Engineering</p>
+      <p class="line">Accepted to Georgia Tech for the online M.S. in ECE. The engineer keeps leveling up.</p>
+      <span class="pill">STARTS JANUARY 2027</span>
+    </div>
+  </section>
+
+  <!-- Closing -->
+  <section class="panel" style="--accent:#35d6ff;background:radial-gradient(120% 90% at 50% 8%, #0e1830, #060a14)">
+    <div class="wrap mid">
+      <p class="eyebrow">ONWARD</p>
+      <h2 class="title">Still feels surreal</h2>
+      <div class="media cover2">
+        <div class="figure"><div class="frame"><img src="grad_smile1.jpg" alt="Edward celebrating graduation"></div></div>
+        <div class="figure"><div class="frame"><img src="grad_smile2.jpg" alt="Edward with his diploma"></div></div>
+      </div>
+      <p class="cap" style="margin:-4px 0 2px">First-generation engineer</p>
+      <p class="line">I achieved more this year than I ever expected, and honestly, it still feels surreal. Whatever comes next, I am ready for it. Thanks for coming along.</p>
+      <div class="golinks">
+        <a href="https://efieldsuca.github.io/" target="_blank" rel="noopener">Portfolio</a>
+        <a href="https://www.linkedin.com/in/edward-fields-895b80149/" target="_blank" rel="noopener">LinkedIn</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<div class="nav" id="nav" aria-label="Carousel controls">
+  <button id="prev" aria-label="Previous">&#8249;</button>
+  <div class="dots" id="dots"></div>
+  <button id="next" aria-label="Next">&#8250;</button>
+</div>
+
+<div class="lb" id="lb" aria-hidden="true">
+  <img id="lbimg" src="" alt="">
+  <button id="lbclose" type="button">Close</button>
+</div>
+
+<script>
+(function(){
+  var stage=document.getElementById('stage');
+  var panels=Array.prototype.slice.call(stage.querySelectorAll('.panel'));
+  var dotsWrap=document.getElementById('dots');
+  var mW=document.getElementById('mWrapped'), mS=document.getElementById('mScroll');
+
+  panels.forEach(function(p,i){
+    var d=document.createElement('button'); d.className=(i===0?'on':'');
+    d.setAttribute('aria-label','Go to slide '+(i+1));
+    d.addEventListener('click',function(){panels[i].scrollIntoView({inline:'center',block:'nearest'});});
+    dotsWrap.appendChild(d);
+  });
+  var dots=Array.prototype.slice.call(dotsWrap.children);
+
+  function current(){
+    var horiz=stage.classList.contains('mode-wrapped');
+    var mid=horiz?stage.scrollLeft+stage.clientWidth/2:stage.scrollTop+stage.clientHeight/2;
+    var best=0,bd=1e9;
+    panels.forEach(function(p,i){
+      var c=horiz?p.offsetLeft+p.offsetWidth/2:p.offsetTop+p.offsetHeight/2;
+      var dd=Math.abs(c-mid); if(dd<bd){bd=dd;best=i;}
+    });
+    return best;
+  }
+  function paint(){var i=current();dots.forEach(function(d,j){d.className=j===i?'on':'';});}
+  function go(n){var i=Math.max(0,Math.min(panels.length-1,current()+n));
+    panels[i].scrollIntoView({inline:'center',block:'nearest'});}
+
+  document.getElementById('prev').addEventListener('click',function(){go(-1);});
+  document.getElementById('next').addEventListener('click',function(){go(1);});
+  stage.addEventListener('scroll',function(){window.requestAnimationFrame(paint);},{passive:true});
+
+  var lb=document.getElementById('lb'), lbimg=document.getElementById('lbimg');
+  function openLb(src,alt){lbimg.src=src;lbimg.alt=alt||'';lb.classList.add('open');lb.setAttribute('aria-hidden','false');}
+  function closeLb(){lb.classList.remove('open');lb.setAttribute('aria-hidden','true');lbimg.src='';}
+  document.querySelectorAll('.frame img').forEach(function(img){
+    img.addEventListener('click',function(){openLb(img.getAttribute('src'),img.getAttribute('alt'));});
+  });
+  document.getElementById('lbclose').addEventListener('click',closeLb);
+  lb.addEventListener('click',function(e){if(e.target===lb)closeLb();});
+
+  document.addEventListener('keydown',function(e){
+    if(lb.classList.contains('open')){if(e.key==='Escape')closeLb();return;}
+    if(e.key==='ArrowRight'||e.key==='ArrowDown'){go(1);}
+    else if(e.key==='ArrowLeft'||e.key==='ArrowUp'){go(-1);}
+  });
+
+  function setMode(m){
+    stage.className='stage mode-'+m;
+    mW.setAttribute('aria-pressed',m==='wrapped');
+    mS.setAttribute('aria-pressed',m==='scroll');
+    stage.scrollTo({top:0,left:0,behavior:'auto'});
+    paint();
+  }
+  mW.addEventListener('click',function(){setMode('wrapped');});
+  mS.addEventListener('click',function(){setMode('scroll');});
+  paint();
+})();
+</script>
+</body>
+</html>
